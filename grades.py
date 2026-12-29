@@ -17,6 +17,19 @@ GPA_POINTS = {
 }
 
 
+def validate_score(score: float) -> None:
+    """Check that a numeric score is within the allowed range.
+
+    Args:
+        score: Numeric score to check.
+
+    Raises:
+        ValueError: If score is outside the range 0 to 100.
+    """
+    if score < 0 or score > 100:
+        raise ValueError(f"Score must be between 0 and 100, got {score}")
+
+
 def calculate_letter_grade(score: float) -> str:
     """Convert a numeric score to a letter grade.
 
@@ -29,18 +42,27 @@ def calculate_letter_grade(score: float) -> str:
     Raises:
         ValueError: If score is outside the range 0 to 100.
     """
-    if score < 0 or score > 100:
-        raise ValueError(f"Score must be between 0 and 100, got {score}")
-    if score >= GRADE_THRESHOLDS["A"]:
-        return "A"
-    elif score >= GRADE_THRESHOLDS["B"]:
-        return "B"
-    elif score >= GRADE_THRESHOLDS["C"]:
-        return "C"
-    elif score >= GRADE_THRESHOLDS["D"]:
-        return "D"
-    else:
-        return "F"
+    validate_score(score)
+    for letter, minimum_score in GRADE_THRESHOLDS.items():
+        if score >= minimum_score:
+            return letter
+    return "F"
+
+
+def is_passing(score: float) -> bool:
+    """Determine whether a numeric score is a passing score.
+
+    Args:
+        score: Numeric score between 0 and 100.
+
+    Returns:
+        True if the score is 60 or above, False otherwise.
+
+    Raises:
+        ValueError: If score is outside the range 0 to 100.
+    """
+    validate_score(score)
+    return score >= GRADE_THRESHOLDS["D"]
 
 
 def calculate_average(scores: list[float]) -> float:
@@ -81,6 +103,42 @@ def calculate_gpa(letter_grades: list[str]) -> float:
     return round(total_points / len(letter_grades), 2)
 
 
+def calculate_scores_gpa(scores: list[float]) -> float:
+    """Calculate GPA from a list of numeric scores.
+
+    Args:
+        scores: List of numeric scores between 0 and 100.
+
+    Returns:
+        GPA as a float rounded to 2 decimal places.
+
+    Raises:
+        ValueError: If scores is empty or contains an out-of-range score.
+    """
+    return calculate_gpa([calculate_letter_grade(score) for score in scores])
+
+
+def format_performance(scores: list[float]) -> str:
+    """Format the scores, average, grade, and GPA lines of a report.
+
+    Args:
+        scores: List of numeric scores between 0 and 100.
+
+    Returns:
+        A formatted multi-line string.
+
+    Raises:
+        ValueError: If scores is empty or contains an out-of-range score.
+    """
+    average = calculate_average(scores)
+    return (
+        f"  Scores:  {scores}\n"
+        f"  Average: {average:.1f}\n"
+        f"  Grade:   {calculate_letter_grade(average)}\n"
+        f"  GPA:     {calculate_scores_gpa(scores)}"
+    )
+
+
 def get_student_summary(student_name: str, scores: list[float]) -> str:
     """Generate a formatted academic summary for a student.
 
@@ -96,18 +154,8 @@ def get_student_summary(student_name: str, scores: list[float]) -> str:
     """
     if not student_name.strip():
         raise ValueError("student_name cannot be blank")
-    if not scores:
-        raise ValueError("scores list cannot be empty")
-
-    average = calculate_average(scores)
-    letter = calculate_letter_grade(average)
-    gpa = calculate_gpa([calculate_letter_grade(s) for s in scores])
-
     return (
         f"Student Report\n"
         f"  Name:    {student_name}\n"
-        f"  Scores:  {scores}\n"
-        f"  Average: {average:.1f}\n"
-        f"  Grade:   {letter}\n"
-        f"  GPA:     {gpa}"
+        f"{format_performance(scores)}"
     )
