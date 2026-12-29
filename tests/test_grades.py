@@ -3,6 +3,7 @@
 import pytest
 from grades import (
     calculate_letter_grade,
+    is_passing,
     calculate_average,
     calculate_gpa,
     get_student_summary,
@@ -30,6 +31,33 @@ def test_calculate_letter_grade_invalid_above_100():
 def test_calculate_letter_grade_invalid_negative():
     with pytest.raises(ValueError):
         calculate_letter_grade(-5)
+
+
+# ── is_passing ─────────────────────────────────────────────────────────────
+
+def test_is_passing_above_threshold_returns_true():
+    assert is_passing(75.0) is True
+
+def test_is_passing_below_threshold_returns_false():
+    assert is_passing(45.0) is False
+
+def test_is_passing_boundary_exactly_60():
+    assert is_passing(60.0) is True
+
+def test_is_passing_boundary_just_below_60():
+    assert is_passing(59.9) is False
+
+def test_is_passing_minimum_and_maximum_scores():
+    assert is_passing(0) is False
+    assert is_passing(100) is True
+
+def test_is_passing_invalid_above_100_raises():
+    with pytest.raises(ValueError):
+        is_passing(100.1)
+
+def test_is_passing_invalid_negative_raises():
+    with pytest.raises(ValueError):
+        is_passing(-1)
 
 
 # ── calculate_average ──────────────────────────────────────────────────────
